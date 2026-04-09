@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Invoice Forge | Professional Invoice Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9eef3 0%, #d4dfe9 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* Main container */
+        .invoice-app {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header & brand */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .brand h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1F2B3C, #2C3E50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .brand p {
+            color: #4a627a;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            border: none;
+            background: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1e3a5f;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            background: #0f2c48;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #1e3a5f;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* invoice card */
+        .invoice-card {
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* invoice inner content */
+        .invoice-inner {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* top section: company & bill to */
+        .invoice-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            gap: 1.5rem;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 1.8rem;
+        }
+
+        .company-info, .client-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .company-info h3, .client-info h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5b7c99;
+            margin-bottom: 0.75rem;
+        }
+
+        .company-detail, .client-detail {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        .company-detail strong, .client-detail strong {
+            font-weight: 700;
+            color: #0f2c3f;
+        }
+
+        /* invoice details row (invoice #, date) */
+        .invoice-id-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .inv-field {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .inv-field label {
+            font-weight: 700;
+            color: #1e3a5f;
+            font-size: 0.85rem;
+        }
+
+        .inv-field input {
+            border: 1px solid #cbd5e1;
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            background: white;
+            width: 170px;
+            font-family: inherit;
+        }
+
+        /* items table */
+        .items-section {
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .invoice-table th {
+            text-align: left;
+            padding: 0.9rem 0.5rem 0.9rem 0;
+            background: transparent;
+            font-weight: 600;
+            color: #2c4c6e;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .invoice-table td {
+            padding: 0.8rem 0.5rem 0.8rem 0;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        .invoice-table th:last-child, .invoice-table td:last-child {
+            text-align: right;
+            padding-right: 0;
+        }
+
+        .item-desc {
+            width: 40%;
+        }
+        .item-qty, .item-price, .item-total {
+            width: 18%;
+        }
+
+        .item-input {
+            width: 100%;
+            padding: 0.5rem 0.4rem;
+            border: 1px solid #cbd5e6;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background: white;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #b91c1c;
+            opacity: 0.7;
+            transition: 0.1s;
+            font-weight: bold;
+            padding: 0 5px;
+        }
+        .remove-item:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .add-item-row {
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        .btn-add-item {
+            background: #eef2ff;
+            border: 1px dashed #7c9bc0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        /* summary panel */
+        .summary-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            border-top: 2px solid #e2edf7;
+            padding-top: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            width: 280px;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .summary-line.total {
+            font-weight: 800;
+            font-size: 1.3rem;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 0.6rem;
+            margin-top: 0.3rem;
+            color: #0f3b5c;
+        }
+
+        .notes-area {
+            margin-top: 2rem;
+            background: #f9fbfd;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+        }
+
+        .notes-area label {
+            font-weight: 600;
+            color: #2c4c6e;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+
+        .notes-area textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 0.7rem 1rem;
+            font-family: inherit;
+            resize: vertical;
+            font-size: 0.85rem;
+        }
+
+        /* print styling */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .action-buttons, .btn-add-item, .remove-item, .add-item-row, .invoice-id-row input, .item-input, .notes-area textarea, .btn {
+                display: none !important;
+            }
+            .invoice-card {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .invoice-inner {
+                padding: 0.5in;
+            }
+            .invoice-table td, .invoice-table th {
+                border-color: #ccc;
+            }
+            .remove-item {
+                display: none;
+            }
+            .summary-panel {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="invoice-app">
+    <div class="app-header">
+        <div class="brand">
+            <h1>📄 Invoice Forge</h1>
+            <p>Generate & print professional invoices instantly</p>
+        </div>
+        <div class="action-buttons">
+            <button class="btn btn-secondary" id="newInvoiceBtn">✨ New Invoice</button>
+            <button class="btn btn-primary" id="printInvoiceBtn">🖨️ Print / Save PDF</button>
+        </div>
+    </div>
+
+    <div class="invoice-card" id="invoiceContainer">
+        <div class="invoice-inner">
+            <!-- Company & Client -->
+            <div class="invoice-meta">
+                <div class="company-info">
+                    <h3>FROM</h3>
+                    <div class="company-detail" contenteditable="true" id="companyName">Nexus Solutions Ltd.</div>
+                    <div class="company-detail" contenteditable="true" id="companyAddress">42 Business Avenue, Tech Park<br>San Francisco, CA 94105</div>
+                    <div class="company-detail" contenteditable="true" id="companyEmail">hello@nexus-solutions.com</div>
+                    <div class="company-detail" contenteditable="true" id="companyPhone">+1 (555) 789-1234</div>
+                </div>
+                <div class="client-info">
+                    <h3>BILL TO</h3>
+                    <div class="client-detail" contenteditable="true" id="clientName">CrestWave Media</div>
+                    <div class="client-detail" contenteditable="true" id="clientAddress">123 Creative Lane, Suite 200<br>Austin, TX 78701</div>
+                    <div class="client-detail" contenteditable="true" id="clientEmail">billing@crestwave.com</div>
+                    <div class="client-detail" contenteditable="true" id="clientPhone">+1 (512) 555-0199</div>
+                </div>
+            </div>
+
+            <!-- Invoice # and Date -->
+            <div class="invoice-id-row">
+                <div class="inv-field">
+                    <label>INVOICE # :</label>
+                    <input type="text" id="invoiceNumber" value="INV-2025-0012">
+                </div>
+                <div class="inv-field">
+                    <label>DATE :</label>
+                    <input type="date" id="invoiceDate" value="2025-04-09">
+                </div>
+                <div class="inv-field">
+                    <label>DUE DATE :</label>
+                    <input type="date" id="dueDate" value="2025-05-09">
+                </div>
+            </div>
+
+            <!-- Items table -->
+            <div class="items-section">
+                <table class="invoice-table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th class="item-desc">Description</th>
+                            <th class="item-qty">Quantity</th>
+                            <th class="item-price">Unit Price ($)</th>
+                            <th class="item-total">Amount ($)</th>
+                            <th style="width: 30px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceItemsBody">
+                        <!-- dynamic rows will be injected via js -->
+                    </tbody>
+                </table>
+                <div class="add-item-row">
+                    <button class="btn-add-item" id="addItemBtn">+ Add Line Item</button>
+                </div>
+            </div>
+
+            <!-- Summary & Totals -->
+            <div class="summary-panel">
+                <div class="summary-line">
+                    <span>Subtotal:</span>
+                    <span id="subtotalVal">$0.00</span>
+                </div>
+                <div class="summary-line">
+                    <span>Tax (0%):</span>
+                    <span id="taxVal">$0.00</span>
+                </div>
+                <div class="summary-line total">
+                    <span>Total Due:</span>
+                    <span id="totalVal">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Notes / terms -->
+            <div class="notes-area">
+                <label>📝 Notes / Terms</label>
+                <textarea id="invoiceNotes" rows="2">Payment is due within 30 days. Thank you for your business!</textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Core logic for dynamic invoice rows & calculations
+
+    // Helper to format currency USD
+    const formatMoney = (value) => {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(value);
+    };
+
+    // update all totals: subtotal, tax(0% but we keep simple), total
+    function updateTotals() {
+        const rows = document.querySelectorAll('#invoiceItemsBody tr');
+        let subtotal = 0;
+        rows.forEach(row => {
+            const qtyInput = row.querySelector('.qty-input');
+            const priceInput = row.querySelector('.price-input');
+            const totalSpan = row.querySelector('.item-total-span');
+            if (qtyInput && priceInput) {
+                let qty = parseFloat(qtyInput.value) || 0;
+                let price = parseFloat(priceInput.value) || 0;
+                let lineTotal = qty * price;
+                subtotal += lineTotal;
+                if (totalSpan) totalSpan.innerText = formatMoney(lineTotal);
+                // also sync the hidden or visible data
+            }
+        });
+        const taxRate = 0; // 0% tax, but can be extended; to match professional, keep zero but editable? simple tool
+        const taxAmount = subtotal * taxRate;
+        const totalDue = subtotal + taxAmount;
+
+        document.getElementById('subtotalVal').innerText = formatMoney(subtotal);
+        document.getElementById('taxVal').innerText = formatMoney(taxAmount);
+        document.getElementById('totalVal').innerText = formatMoney(totalDue);
+    }
+
+    // Helper to attach event listeners to a new row's inputs
+    function attachRowEvents(row) {
+        const qtyInput = row.querySelector('.qty-input');
+        const priceInput = row.querySelector('.price-input');
+        const updateHandler = () => updateTotals();
+        if (qtyInput) qtyInput.addEventListener('input', updateHandler);
+        if (priceInput) priceInput.addEventListener('input', updateHandler);
+        const removeBtn = row.querySelector('.remove-item');
+        if (removeBtn) {
+            removeBtn.addEventListener('click', () => {
+                row.remove();
+                updateTotals();
+            });
+        }
+    }
+
+    // Create a new item row with default values
+    function createItemRow(description = 'Web Development Service', quantity = 1, unitPrice = 150.00) {
+        const tr = document.createElement('tr');
+        // Description cell
+        const tdDesc = document.createElement('td');
+        const descInput = document.createElement('input');
+        descInput.type = 'text';
+        descInput.value = description;
+        descInput.className = 'item-input';
+        descInput.placeholder = 'Item description';
+        tdDesc.appendChild(descInput);
+        tr.appendChild(tdDesc);
+        // Quantity cell
+        const tdQty = document.createElement('td');
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.value = quantity;
+        qtyInput.step = '1';
+        qtyInput.min = '0';
+        qtyInput.className = 'item-input qty-input';
+        tdQty.appendChild(qtyInput);
+        tr.appendChild(tdQty);
+        // Unit Price cell
+        const tdPrice = document.createElement('td');
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.value = unitPrice;
+        priceInput.step = '0.01';
+        priceInput.min = '0';
+        priceInput.className = 'item-input price-input';
+        tdPrice.appendChild(priceInput);
+        tr.appendChild(tdPrice);
+        // Amount cell (display only)
+        const tdTotal = document.createElement('td');
+        const totalSpan = document.createElement('span');
+        totalSpan.className = 'item-total-span';
+        totalSpan.innerText = formatMoney(quantity * unitPrice);
+        tdTotal.appendChild(totalSpan);
+        tr.appendChild(tdTotal);
+        // Remove button cell
+        const tdAction = document.createElement('td');
+        const removeBtn = document.createElement('button');
+        removeBtn.innerText = '✕';
+        removeBtn.className = 'remove-item';
+        removeBtn.title = 'Remove item';
+        tdAction.appendChild(removeBtn);
+        tr.appendChild(tdAction);
+        
+        attachRowEvents(tr);
+        return tr;
+    }
+
+    // Load default rows (3 sample items)
+    function loadDefaultItems() {
+        const tbody = document.getElementById('invoiceItemsBody');
+        tbody.innerHTML = '';
+        const defaultItems = [
+            { desc: 'UI/UX Design - Dashboard', qty: 2, price: 85.00 },
+            { desc: 'Frontend Development (React)', qty: 1, price: 320.00 },
+            { desc: 'Project Management & QA', qty: 1, price: 150.00 }
+        ];
+        defaultItems.forEach(item => {
+            const row = createItemRow(item.desc, item.qty, item.price);
+            tbody.appendChild(row);
+        });
+        updateTotals();
+    }
+
+    // Add new empty row with sensible defaults
+    function addNewItemRow() {
+        const tbody = document.getElementById('invoiceItemsBody');
+        const newRow = createItemRow('New Service', 1, 0.00);
+        tbody.appendChild(newRow);
+        updateTotals();
+        // auto focus on description
+        const descInput = newRow.querySelector('input[type="text"]');
+        if (descInput) descInput.focus();
+    }
+
+    // Reset invoice to fresh state (clear custom data, reset items & fields)
+    function resetInvoiceToNew() {
+        // reset company & client contenteditables to default nice values (optional)
+        document.getElementById('companyName').innerText = 'Nexus Solutions Ltd.';
+        document.getElementById('companyAddress').innerHTML = '42 Business Avenue, Tech Park<br>San Francisco, CA 94105';
+        document.getElementById('companyEmail').innerText = 'hello@nexus-solutions.com';
+        document.getElementById('companyPhone').innerText = '+1 (555) 789-1234';
+        document.getElementById('clientName').innerText = 'CrestWave Media';
+        document.getElementById('clientAddress').innerHTML = '123 Creative Lane, Suite 200<br>Austin, TX 78701';
+        document.getElementById('clientEmail').innerText = 'billing@crestwave.com';
+        document.getElementById('clientPhone').innerText = '+1 (512) 555-0199';
+        document.getElementById('invoiceNumber').value = 'INV-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 9999);
+        const today = new Date().toISOString().slice(0,10);
+        document.getElementById('invoiceDate').value = today;
+        let futureDate = new Date();
+        futureDate.setDate(futureDate.getDate() + 30);
+        document.getElementById('dueDate').value = futureDate.toISOString().slice(0,10);
+        document.getElementById('invoiceNotes').value = 'Payment is due within 30 days. Thank you for your business!';
+        // reset items to default 3 rows
+        loadDefaultItems();
+    }
+
+    // Print friendly: just trigger browser print on invoice container area, but we want full layout
+    function printInvoice() {
+        // before printing, ensure all totals update (just in case)
+        updateTotals();
+        window.print();
+    }
+
+    // Additional event listeners for inline editing of totals when any manual changes occur.
+    // However company/client changes do not affect totals, but the item lines already update.
+    // We also want to listen for possible changes in contenteditable fields - not required for financial totals.
+    // Also if user manually changes date or invoice number, no impact.
+    // For safety, also add event listener to any dynamically added future items; attachRowEvents already handles.
+
+    // We also need to listen to any pre-existing row input events from default rows after load.
+    function bindGlobalInputListeners() {
+        // Additional observer? but using attachRowEvents on each row creation is enough.
+        // But also for future rows added by addItemBtn, we already call attachRowEvents inside createItemRow.
+        // for initial rows after loadDefaultItems, each row created via createItemRow ensures attach.
+        // However if reset invoice called, we replace all rows, and they are attached.
+        // All good.
+    }
+
+    // Also handle the possibility of dynamically added items from the button
+    document.getElementById('addItemBtn').addEventListener('click', addNewItemRow);
+    document.getElementById('printInvoiceBtn').addEventListener('click', printInvoice);
+    document.getElementById('newInvoiceBtn').addEventListener('click', resetInvoiceToNew);
+
+    // To keep subtotal updating when someone manually changes contenteditables of company? no needed. Also for due date consistency
+    // Additionally, we want to make sure that if the user tabs through inputs, totals recalc.
+    // use event delegation for any future inputs (but we already attached per row creation, plus updateTotals is called on each input)
+    // Because rows may be removed, updateTotals after deletion.
+
+    // Extra: We also add listener to the entire document to capture if any invoice table input changes that we missed.
+    document.getElementById('itemsTable').addEventListener('input', function(e) {
+        if(e.target && (e.target.classList.contains('qty-input') || e.target.classList.contains('price-input'))) {
+            updateTotals();
+        }
+    });
+    
+    // Also, after resetting or adding new row, we must ensure the totals update already called inside functions, fine.
+    // For manual removal, we have remove button listener that calls updateTotals.
+    // On load, call default initialization
+    function init() {
+        loadDefaultItems();
+        // set default date to today and due date 30 days later if not set by reset
+        const todayDate = new Date().toISOString().slice(0,10);
+        if(!document.getElementById('invoiceDate').value) document.getElementById('invoiceDate').value = todayDate;
+        let dueDefault = new Date();
+        dueDefault.setDate(dueDefault.getDate() + 30);
+        if(!document.getElementById('dueDate').value) document.getElementById('dueDate').value = dueDefault.toISOString().slice(0,10);
+        // set random invoice number if empty
+        if(!document.getElementById('invoiceNumber').value) {
+            document.getElementById('invoiceNumber').value = 'INV-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 9000 + 1000);
+        }
+        updateTotals();
+    }
+    
+    init();
+
+    // Additionally, to ensure that any contenteditable fields that contain HTML line breaks are not breaking styles, it's fine.
+    // Also add guard for numeric inputs: prevent negative by min=0 in html, but we also can sanitize in updateTotals.
+    // Update Totals already uses parseFloat fallback to 0.
+    // for a better experience, if user types invalid, it's safe.
+    // Also, we want 'amount' column to recalc instantly after typing in qty/price.
+    // also the item total display column updates via updateTotals loop.
+    // Done.
+    // Provide an extra small fix: tax rate is 0 but visually shows 0%; we keep as "Tax (0%)" but editable? not necessary.
+    // For advanced future but works as professional invoice generator.
+    // Ensure new rows are created with proper default values, and remove button works.
+    // due to contenteditable for company and client, we preserve user changes when printing.
+    // add window before print callback to force recalc totals once more.
+    window.addEventListener('beforeprint', () => {
+        updateTotals();
+    });
+    // if any other dynamic updates happen, totals stable.
+    // minor style improvement: ensure the total line looks good on print.
+</script>
+</body>
+</html>
